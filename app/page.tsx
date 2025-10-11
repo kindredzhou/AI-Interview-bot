@@ -1,103 +1,232 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { FileUpload } from "@/components/file-upload";
+import { Loader2, Sparkles } from "lucide-react";
+
+const JOB_ROLES = [
+  "Software Engineer",
+  "DevOps Engineer",
+  "Frontend Developer",
+  "Backend Developer",
+  "Full Stack Developer",
+  "Data Engineer",
+  "Machine Learning Engineer",
+  "Product Manager",
+  "System Administrator",
+  "Site Reliability Engineer",
+];
+
+const JOB_LEVELS = [
+  "Intern",
+  "Junior (0-2 years)",
+  "Mid-Level (2-5 years)",
+  "Senior (5-8 years)",
+  "Staff/Principal (8+ years)",
+  "Engineering Manager",
+];
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const router = useRouter();
+  const [jobRole, setJobRole] = useState("");
+  const [jobLevel, setJobLevel] = useState("");
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const [jdFile, setJdFile] = useState<File | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const handleStartInterview = async () => {
+    if (!jobRole || !jobLevel) {
+      alert("Please select both job role and level");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      // Create FormData to send files to API
+      const formData = new FormData();
+      formData.append("jobRole", jobRole);
+      formData.append("jobLevel", jobLevel);
+
+      if (resumeFile) {
+        formData.append("resume", resumeFile);
+      }
+
+      if (jdFile) {
+        formData.append("jobDescription", jdFile);
+      }
+
+      // Create interview session
+      const response = await fetch("/api/interview/create", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to create interview session");
+      }
+
+      const { sessionId } = await response.json();
+
+      // Navigate to interview page
+      router.push(`/interview?sessionId=${sessionId}`);
+    } catch (error) {
+      console.error("Error starting interview:", error);
+      alert("Failed to start interview. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <main className="min-h-screen bg-gradient-to-b from-background to-muted/20">
+      <div className="container mx-auto px-4 py-16 max-w-4xl">
+        {/* Header */}
+        <div className="text-center mb-12">
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <Sparkles className="h-10 w-10 text-primary" />
+            <h1 className="text-5xl font-bold tracking-tight">AI Interview Coach</h1>
+          </div>
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            Practice real interview scenarios with AI-powered feedback. Get instant scoring,
+            personalized improvement tips, and ace your next interview.
+          </p>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+
+        {/* Main Form */}
+        <Card className="shadow-lg">
+          <CardHeader>
+            <CardTitle>Start Your Mock Interview</CardTitle>
+            <CardDescription>
+              Select your target role and optionally upload your résumé and job description for
+              personalized questions.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Job Role Selection */}
+            <div className="space-y-2">
+              <Label htmlFor="job-role">Target Job Role *</Label>
+              <Select value={jobRole} onValueChange={setJobRole}>
+                <SelectTrigger id="job-role">
+                  <SelectValue placeholder="Select a job role" />
+                </SelectTrigger>
+                <SelectContent>
+                  {JOB_ROLES.map((role) => (
+                    <SelectItem key={role} value={role}>
+                      {role}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Job Level Selection */}
+            <div className="space-y-2">
+              <Label htmlFor="job-level">Experience Level *</Label>
+              <Select value={jobLevel} onValueChange={setJobLevel}>
+                <SelectTrigger id="job-level">
+                  <SelectValue placeholder="Select your experience level" />
+                </SelectTrigger>
+                <SelectContent>
+                  {JOB_LEVELS.map((level) => (
+                    <SelectItem key={level} value={level}>
+                      {level}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Resume Upload */}
+            <FileUpload
+              label="Upload Résumé (Optional)"
+              onFileSelect={setResumeFile}
+              onFileRemove={() => setResumeFile(null)}
+              currentFile={resumeFile}
+            />
+
+            {/* JD Upload */}
+            <FileUpload
+              label="Upload Job Description (Optional)"
+              onFileSelect={setJdFile}
+              onFileRemove={() => setJdFile(null)}
+              currentFile={jdFile}
+            />
+
+            {/* Start Button */}
+            <Button
+              size="lg"
+              className="w-full"
+              onClick={handleStartInterview}
+              disabled={isLoading || !jobRole || !jobLevel}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  Creating Interview...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="mr-2 h-5 w-5" />
+                  Start Interview
+                </>
+              )}
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Features */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">AI-Generated Questions</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Get realistic, role-specific questions tailored to your experience level and job description.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Instant Feedback</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Receive detailed scoring across multiple dimensions with actionable improvement tips.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Tone Analysis</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Analyze your communication style, confidence, and fluency to present yourself better.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Footer */}
+        <div className="text-center mt-12 text-sm text-muted-foreground">
+          <p>Powered by Claude 4.5, GPT-4o, Gemini 1.5 Pro, and Mistral Large</p>
+        </div>
+      </div>
+    </main>
   );
 }
