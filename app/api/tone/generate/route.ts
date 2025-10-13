@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db, interviewSessions, evaluations, toneReports } from "@/lib/db";
+import { db, evaluations, toneReports } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { analyzeTone } from "@/lib/ai/agents";
 
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
 
     // Combine all answers into a transcript
     const transcript = sessionEvaluations
-      .map((eval) => eval.userAnswer)
+      .map((evaluation) => evaluation.userAnswer)
       .join("\n\n");
 
     // Analyze tone using AI (A5 - Gemini 1.5 Pro)

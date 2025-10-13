@@ -25,7 +25,9 @@ export async function parseFileToText(file: File): Promise<string> {
 }
 
 async function parsePDF(file: File): Promise<string> {
-  const pdfParse = (await import("pdf-parse")).default;
+  const pdfParseModule = await import("pdf-parse");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const pdfParse = (pdfParseModule as any).default || pdfParseModule;
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
   const data = await pdfParse(buffer);

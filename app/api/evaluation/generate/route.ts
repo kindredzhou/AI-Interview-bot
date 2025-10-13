@@ -61,15 +61,15 @@ export async function GET(request: NextRequest) {
     }
 
     // Prepare evaluation data for AI agent (convert stored integers to decimals)
-    const evaluationData = sessionEvaluations.map((eval, index) => {
-      const question = sessionQuestions.find((q) => q.id === eval.questionId);
+    const evaluationData = sessionEvaluations.map((evaluation) => {
+      const question = sessionQuestions.find((q) => q.id === evaluation.questionId);
       return {
         question: question?.text || "",
-        userAnswer: eval.userAnswer,
-        overallScore: eval.overallScore / 10,
-        dimensionScores: eval.dimensionScores as Record<string, number>,
-        strengths: eval.strengths as string[],
-        improvements: eval.improvements as string[],
+        userAnswer: evaluation.userAnswer,
+        overallScore: evaluation.overallScore / 10,
+        dimensionScores: evaluation.dimensionScores as Record<string, number>,
+        strengths: evaluation.strengths as string[],
+        improvements: evaluation.improvements as string[],
       };
     });
 
