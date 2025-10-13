@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +12,7 @@ interface CareerReport {
   resources: string[];
 }
 
-export default function CareerPage() {
+function CareerPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("sessionId");
@@ -191,5 +191,22 @@ export default function CareerPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function CareerPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-screen">
+          <Sidebar />
+          <div className="flex-1 flex items-center justify-center">
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+          </div>
+        </div>
+      }
+    >
+      <CareerPageContent />
+    </Suspense>
   );
 }
